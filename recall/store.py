@@ -46,12 +46,19 @@ def connect(home):
         PRAGMA journal_mode=WAL;
         PRAGMA synchronous=FULL;
         CREATE TABLE IF NOT EXISTS projects(root TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS pending_switch(
+            project TEXT PRIMARY KEY, session TEXT, expires REAL, token TEXT);
+        CREATE TRIGGER IF NOT EXISTS forget_switch AFTER DELETE ON projects
+            BEGIN DELETE FROM pending_switch WHERE project=OLD.root; END;
         CREATE TABLE IF NOT EXISTS cursors(
             path TEXT PRIMARY KEY, inode INTEGER, pos INTEGER, tail BLOB, session TEXT, cwd TEXT);
         CREATE TABLE IF NOT EXISTS events(
             id INTEGER PRIMARY KEY, project TEXT NOT NULL, provider TEXT NOT NULL,
             session TEXT NOT NULL, ts TEXT NOT NULL, kind TEXT, body TEXT, call_id TEXT,
             fingerprint TEXT, UNIQUE(project,provider,session,fingerprint));
+        CREATE TRIGGER IF NOT EXISTS registered_only BEFORE INSERT ON events
+            WHEN NOT EXISTS (SELECT 1 FROM projects WHERE root=NEW.project)
+            BEGIN SELECT RAISE(IGNORE); END;
         CREATE INDEX IF NOT EXISTS timeline ON events(project,ts,id);
         CREATE INDEX IF NOT EXISTS history ON events(project,provider,session,ts,id);
     """)

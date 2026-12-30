@@ -116,3 +116,8 @@ class Recall(unittest.TestCase):
                 self.assertNotIn("bravo", data)
                 if tool in ("handoff", "session_history", "recent_events"):
                     self.assertIn("alpha", data)
+            with self.db:
+                self.db.execute("DELETE FROM projects WHERE root=?", (str(self.a),))
+            result = await client.call_tool("handoff", {})
+            self.assertTrue(result.isError)
+            self.assertNotIn("alpha", result.model_dump_json())

@@ -7,6 +7,7 @@ import plistlib
 import re
 import shlex
 import sys
+import subprocess
 import time
 import uuid
 
@@ -36,18 +37,41 @@ def marker(db, provider):
         return
     if db.execute("SELECT 1 FROM projects WHERE root=?", (project,)).fetchone():
         with db:
-            save(db, project, provider, sid, datetime.now(timezone.utc).isoformat(timespec="microseconds"),
+            ts = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+            save(db, project, provider, sid, ts,
                  uuid.uuid4().hex, ("lifecycle", event, ""))
+            if provider == "claude" and event == "SessionStart" and row.get("source") == "startup":
+                from .switch import startup
+                return startup(db, project, sid, ts)
 
 
 def main():
     os.umask(0o077)
-    parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["register", "scan", "watch", "mcp", "hook", "hooks", "plist"])
-    parser.add_argument("provider", nargs="?", choices=list(ADAPTERS))
+    parser = argparse.ArgumentParser(prog="recall", description="Show monitored projects and shared memory.")
+    actions = parser.add_subparsers(dest="action")
+    for action, help_text in (("share", "Enable both clients and index earlier sessions"),
+                              ("check", "Test local MCP retrieval without a model or screen access"),
+                              ("off", "Pause capture and deny access, keeping history"),
+                              ("back", "Continue the latest Claude task in Codex CLI"),
+                              ("open", "Continue the latest Codex task in Claude Desktop")):
+        sub = actions.add_parser(action, help=help_text)
+        if action == "open":
+            sub.add_argument("--terminal", action="store_true", help="Start work in Claude Code CLI")
+            sub.add_argument("--codex", action="store_true", help="Switch back to Codex CLI")
+        sub.add_argument("projects", nargs="*", metavar="NAME", help="Project name or path (default: here)")
+    actions.add_parser("status", aliases=["list"], help="List projects and saved session counts")
+    for action in ("register", "scan", "watch", "mcp", "plist", "hook", "hooks"):
+        sub = actions.add_parser(action)
+        if action in ("hook", "hooks"):
+            sub.add_argument("provider", choices=list(ADAPTERS))
     args = parser.parse_args()
-    if args.action in ("hook", "hooks") and not args.provider:
-        parser.error("specify a provider")
+    if args.action in (None, "status", "list", "share", "off", "open", "back", "check"):
+        from .projects import manage
+        try:
+            return manage(connect(HOME), "back" if getattr(args, "codex", False) else args.action or "status",
+                          getattr(args, "projects", []), COMMAND, getattr(args, "terminal", False))
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            parser.error(str(error))
     if args.action == "hooks":
         print(json.dumps(hooks(args.provider), indent=2))
         return
@@ -60,13 +84,11 @@ def main():
         return
     db = connect(HOME)
     if args.action == "hook":
-        marker(db, args.provider)
-        print("{}")
+        print(json.dumps(marker(db, args.provider) or {}))
     elif args.action == "register":
         project = current()
-        with db:
-            if db.execute("INSERT OR IGNORE INTO projects VALUES(?)", (project,)).rowcount:
-                db.execute("DELETE FROM cursors")
+        from .projects import register
+        register(db, project)
         print(project)
     elif args.action == "mcp":
         project = current()
