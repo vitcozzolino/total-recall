@@ -86,7 +86,7 @@ def main(base):
             'model_providers.fixture={name="Fixture",base_url="' + url + '/v1",wire_api="responses"}']
     (base / "codex").write_text('#!/bin/sh\nexec ' + shlex.join(args) + ' "$@"\n')
     (base / "codex").chmod(0o700)
-    subprocess.run(CLI + ["back", "."], **opts)
+    subprocess.run(CLI + ["back", ".", "--terminal"], **opts)
     assert http.prompt_seen and http.return_seen, "Codex did not recover Claude's session"
     http.shutdown()
 

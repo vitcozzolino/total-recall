@@ -118,3 +118,32 @@ class ProjectTests(unittest.TestCase):
                 self.assertIn("session=from-" + source, args[1])
                 self.assertNotIn("private task", str(args))
                 self.assertEqual(run.call_args.kwargs["cwd"], self.repo)
+
+    def test_codex_desktop(self):
+        from urllib.parse import parse_qs, urlsplit
+        from recall.switch import prompt
+        manage(self.db, "share", ["story"], CMD)
+
+        def open_chat():
+            with patch("recall.switch.subprocess.run") as run:
+                manage(self.db, "back", ["story"], CMD)
+            run.assert_called_once()
+            args = run.call_args.args[0]
+            self.assertEqual(args[:-1], ["/usr/bin/open", "-b", "com.openai.codex"])
+            url = urlsplit(args[-1])
+            self.assertEqual((url.scheme, url.netloc), ("codex", "new"))
+            self.assertNotIn(" ", args[-1])
+            return parse_qs(url.query)
+
+        self.seed("codex", "wrong-provider")
+        self.assertEqual(open_chat(), {"path": [str(self.repo)]})
+        self.seed("claude", "older")
+        self.seed("claude", "latest")
+        self.seed("claude", "empty", kind="lifecycle")
+        with self.db:
+            save(self.db, "/other", "claude", "unshared", "later", "id", ("user", "private", ""))
+        self.assertEqual(open_chat(), {"path": [str(self.repo)], "prompt": [prompt("claude", "latest")]})
+        manage(self.db, "off", ["story"], CMD)
+        with patch("recall.switch.subprocess.run") as run, self.assertRaises(ValueError):
+            manage(self.db, "back", ["story"], CMD)
+        run.assert_not_called()

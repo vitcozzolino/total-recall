@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import time
 import uuid
+from urllib.parse import quote, urlencode
 
 from .store import save, scan
 
@@ -96,7 +97,19 @@ def launch(db, path, command, target, terminal):
         db.execute("DELETE FROM pending_switch WHERE project=? OR expires<?", (project, time.time()))
     scan(db)
     sid = latest(db, project, source)
-    if terminal or target == "codex":
+    if target == "codex" and not terminal:
+        # macOS may log URLs. Only send the session reference and fixed instructions.
+        query = {"path": project}
+        if sid:
+            query["prompt"] = prompt(source, sid)
+        url = "codex://new?" + urlencode(query, quote_via=quote)
+        subprocess.run(["/usr/bin/open", "-b", "com.openai.codex", url], cwd=path, check=True)
+        if sid:
+            print("Press Enter in Codex to resume the latest Claude task.")
+        else:
+            print("No Claude task saved here. Opened an empty Codex chat.")
+        return
+    if terminal:
         binary = target
         if target == "codex" and not shutil.which("codex"):
             bundled = Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex")

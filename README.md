@@ -42,7 +42,9 @@ Start a **new local Code session** in that same folder within ten minutes. Leave
 recall back sample-app
 ```
 
-This opens the Codex CLI with a continuation prompt for the latest Claude session. To go from Codex to Claude Code in Terminal and submit the continuation prompt automatically, use `recall open sample-app --terminal`. Terminal launches require the corresponding CLI sign-in and may use your subscription. Normal tool approvals still apply.
+Press **Enter** in the new Codex desktop chat. Recall has already selected the folder and filled in the request for the latest Claude session. Codex retrieves the handoff over MCP after you send it. The [desktop link](https://learn.chatgpt.com/docs/reference/commands) contains the checkout path, the session ID and fixed instructions. It contains no transcript text.
+
+For automatic submission in Terminal, use `recall back sample-app --terminal` for Codex or `recall open sample-app --terminal` for Claude Code. Sign-in and normal tool approvals still apply. Model calls may use your subscription.
 
 Recall chooses the most recently active session containing a user request from the other provider. Without one it starts fresh. Desktop handoffs are single-use. The next new Claude Code session in that checkout, including a CLI launch, can consume the pending handoff. Resuming an existing chat does not load it. `recall off sample-app` cancels a pending handoff and blocks retrieval.
 
@@ -55,7 +57,8 @@ Recall chooses the most recently active session containing a user request from t
 | `recall check` | Test local MCP handoffs for all monitored projects without screen access or model calls |
 | `recall open my-app` | Load the latest Codex task in a new Claude Desktop session |
 | `recall open my-app --terminal` | Start Claude Code with the continuation prompt |
-| `recall back my-app` | Start Codex with the latest Claude task |
+| `recall back my-app` | Open Codex Desktop with the Claude handoff ready to send |
+| `recall back my-app --terminal` | Start the task immediately in Codex CLI |
 | `recall off my-app` | Stop capture and deny memory access. Keep saved history and local settings |
 
 Use the folder name, a unique prefix or an absolute path. Inside a repository, omit the name. To share several checkouts, run `recall share app-one app-two`. Only Git checkouts are supported. Recall discovers candidates from local Codex settings and its desktop project cache. Discovery alone never enables sharing.

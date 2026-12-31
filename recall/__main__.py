@@ -52,12 +52,13 @@ def main():
     for action, help_text in (("share", "Enable both clients and index earlier sessions"),
                               ("check", "Test local MCP retrieval without a model or screen access"),
                               ("off", "Pause capture and deny access, keeping history"),
-                              ("back", "Continue the latest Claude task in Codex CLI"),
+                              ("back", "Open Codex Desktop with the latest Claude handoff"),
                               ("open", "Continue the latest Codex task in Claude Desktop")):
         sub = actions.add_parser(action, help=help_text)
+        if action in ("open", "back"):
+            sub.add_argument("--terminal", action="store_true", help="Use the interactive CLI and submit the prompt")
         if action == "open":
-            sub.add_argument("--terminal", action="store_true", help="Start work in Claude Code CLI")
-            sub.add_argument("--codex", action="store_true", help="Switch back to Codex CLI")
+            sub.add_argument("--codex", action="store_true", help="Switch back to Codex Desktop")
         sub.add_argument("projects", nargs="*", metavar="NAME", help="Project name or path (default: here)")
     actions.add_parser("status", aliases=["list"], help="List projects and saved session counts")
     for action in ("register", "scan", "watch", "mcp", "plist", "hook", "hooks"):
