@@ -30,7 +30,7 @@ if [[ -e "$plist" ]]; then
         { echo "Another service owns $plist"; exit 1; }
 fi
 mkdir -p "$app/recall" "$app/docs" "$(dirname "$bin")" "$(dirname "$plist")"
-cp pyproject.toml uv.lock total_recall.py README.md "$app/"
+cp pyproject.toml uv.lock total_recall.py README.md LICENSE "$app/"
 cp docs/reference.md "$app/docs/"
 cp recall/*.py "$app/recall/"
 uv sync --project "$app" --frozen --no-dev

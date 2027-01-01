@@ -161,7 +161,7 @@ def uninstall(state, dry_run):
         db.close()
     plist.unlink(missing_ok=True)
     # Leave unrelated files in place, including a possible source checkout.
-    for name in ("total_recall.py", "pyproject.toml", "uv.lock", "README.md", "docs/reference.md"):
+    for name in ("total_recall.py", "pyproject.toml", "uv.lock", "README.md", "LICENSE", "docs/reference.md"):
         (app / name).unlink(missing_ok=True)
     for name in ("__init__", "__main__", "adapters", "projects", "server", "store", "switch", "uninstall"):
         (app / "recall" / (name + ".py")).unlink(missing_ok=True)

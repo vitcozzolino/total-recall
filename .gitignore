@@ -1,3 +1,11 @@
 .venv/
 __pycache__/
 *.sqlite*
+
+# Local agent settings can contain machine-specific paths.
+/.codex/config.toml
+/.codex/hooks.json
+/.claude/settings.local.json
+.DS_Store
+.env
+.env.local
