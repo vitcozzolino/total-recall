@@ -52,13 +52,11 @@ def main():
     for action, help_text in (("share", "Enable both clients and index earlier sessions"),
                               ("check", "Test local MCP retrieval without a model or screen access"),
                               ("off", "Pause capture and deny access, keeping history"),
-                              ("back", "Open Codex Desktop with the latest Claude handoff"),
-                              ("open", "Continue the latest Codex task in Claude Desktop")):
+                              ("codex", "Open Codex Desktop with the latest Claude handoff"),
+                              ("claude", "Continue the latest Codex task in Claude Desktop")):
         sub = actions.add_parser(action, help=help_text)
-        if action in ("open", "back"):
+        if action in ("claude", "codex"):
             sub.add_argument("--terminal", action="store_true", help="Use the interactive CLI and submit the prompt")
-        if action == "open":
-            sub.add_argument("--codex", action="store_true", help="Switch back to Codex Desktop")
         sub.add_argument("projects", nargs="*", metavar="NAME", help="Project name or path (default: here)")
     actions.add_parser("status", aliases=["list"], help="List projects and saved session counts")
     remove = actions.add_parser("uninstall", help="Remove Recall and keep your saved history")
@@ -74,10 +72,10 @@ def main():
             return uninstall(HOME, args.dry_run)
         except (ValueError, OSError, subprocess.CalledProcessError) as error:
             parser.error(str(error))
-    if args.action in (None, "status", "list", "share", "off", "open", "back", "check"):
+    if args.action in (None, "status", "list", "share", "off", "claude", "codex", "check"):
         from .projects import manage
         try:
-            return manage(connect(HOME), "back" if getattr(args, "codex", False) else args.action or "status",
+            return manage(connect(HOME), args.action or "status",
                           getattr(args, "projects", []), COMMAND, getattr(args, "terminal", False))
         except (ValueError, OSError, subprocess.CalledProcessError) as error:
             parser.error(str(error))

@@ -37,12 +37,12 @@ Here, both agents can use Recall in `my-app`. Recall has saved four Codex sessio
 
 ## Switch agents
 
-Use your project’s name in place of `my-app`. If you’re already in its folder, you can leave the name out.
+Name the agent you want to open. Use your project’s name in place of `my-app`. If you’re already in its folder, you can leave the name out.
 
 **From Codex to Claude**
 
 ```sh
-recall open my-app
+recall claude my-app
 ```
 
 In Claude Desktop, start a new local session in the **Code** tab within ten minutes. Choose the same folder and leave **Worktree** off. If Claude waits for a message, type **Continue**.
@@ -50,7 +50,7 @@ In Claude Desktop, start a new local session in the **Code** tab within ten minu
 **From Claude to Codex**
 
 ```sh
-recall back my-app
+recall codex my-app
 ```
 
 Codex Desktop opens a new chat with the request filled in. Press **Enter** to send it.
@@ -94,3 +94,7 @@ flowchart TD
 **Privacy.** Recall saves history in `~/Library/Application Support/TotalRecall`. Saving it costs no model calls. Redaction can miss secrets, and when an agent reads the history, it may send that context to its provider.
 
 See the [reference](docs/reference.md) for troubleshooting, settings and a [diagram of both handoffs](docs/reference.md#desktop-handoffs).
+
+## License
+
+Total Recall is available under the [MIT License](LICENSE).

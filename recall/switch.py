@@ -98,7 +98,7 @@ def launch(db, path, command, target, terminal):
     if target == "claude" and not terminal and not any(
         (folder / "Claude.app").is_dir() for folder in (Path("/Applications"), Path.home() / "Applications")
     ):
-        raise ValueError("Install Claude Desktop or use recall open --terminal.")
+        raise ValueError("Install Claude Desktop or use recall claude --terminal.")
     with db:
         db.execute("DELETE FROM pending_switch WHERE project=? OR expires<?", (project, time.time()))
     scan(db)
@@ -123,7 +123,7 @@ def launch(db, path, command, target, terminal):
         if target == "codex" and not shutil.which("codex"):
             bundled = Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex")
             if not bundled.is_file():
-                raise ValueError("Install Codex to use recall back --terminal.")
+                raise ValueError("Install Codex to use recall codex --terminal.")
             binary = str(bundled)
         if not sid:
             print(f"No saved {source} task here. Starting a fresh session.", flush=True)

@@ -45,13 +45,13 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.cfg.read_text().count("[mcp_servers.recall]"), 1)
         self.assertEqual(subprocess.check_output(["git", "status", "--short"], cwd=self.repo), b"")
         with patch("recall.projects.subprocess.run") as run:
-            manage(self.db, "open", ["story"], CMD)
+            manage(self.db, "claude", ["story"], CMD)
             run.assert_called_once_with(["claude", "--desktop"], cwd=self.repo, check=True)
         manage(self.db, "off", ["story"], CMD)
         save(self.db, str(self.repo), "claude", "s", "now", "key", ("user", "hidden", ""))
         self.assertFalse(self.db.execute("SELECT * FROM events").fetchall())
         with self.assertRaises(ValueError):
-            manage(self.db, "open", ["story"], CMD)
+            manage(self.db, "claude", ["story"], CMD)
 
     def test_conflicts_and_ambiguity(self):
         known = discover(self.db)
@@ -82,7 +82,7 @@ class ProjectTests(unittest.TestCase):
         cfg.write_text('{"permissions":{"allow":[]},"hooks":{"SessionStart":[]}}')
         install_startup(self.repo, CMD)
         with patch("recall.switch.subprocess.run"):
-            manage(self.db, "open", ["story"], CMD)
+            manage(self.db, "claude", ["story"], CMD)
         config = json.loads(cfg.read_text())
         self.assertIn("permissions", config)
         self.assertEqual(len(config["hooks"]["SessionStart"]), 1)
@@ -102,9 +102,9 @@ class ProjectTests(unittest.TestCase):
                 if reason == "failed":
                     run.side_effect = OSError("no launcher")
                     with self.assertRaises(OSError):
-                        manage(self.db, "open", ["story"], CMD)
+                        manage(self.db, "claude", ["story"], CMD)
                 else:
-                    manage(self.db, "open", ["story"], CMD)
+                    manage(self.db, "claude", ["story"], CMD)
                     if reason == "off":
                         manage(self.db, "off", ["story"], CMD)
                     else:
@@ -115,7 +115,7 @@ class ProjectTests(unittest.TestCase):
         manage(self.db, "share", ["story"], CMD)
         self.seed("codex", "from-codex")
         self.seed("claude", "from-claude")
-        for action, source in [("open", "codex"), ("back", "claude")]:
+        for action, source in [("claude", "codex"), ("codex", "claude")]:
             with patch("recall.switch.subprocess.run") as run:
                 manage(self.db, action, ["story"], CMD, terminal=True)
                 args = run.call_args.args[0]
@@ -130,7 +130,7 @@ class ProjectTests(unittest.TestCase):
 
         def open_chat():
             with patch("recall.switch.subprocess.run") as run:
-                manage(self.db, "back", ["story"], CMD)
+                manage(self.db, "codex", ["story"], CMD)
             run.assert_called_once()
             args = run.call_args.args[0]
             self.assertEqual(args[:-1], ["/usr/bin/open", "-b", "com.openai.codex"])
@@ -149,5 +149,5 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(open_chat(), {"path": [str(self.repo)], "prompt": [prompt("claude", "latest")]})
         manage(self.db, "off", ["story"], CMD)
         with patch("recall.switch.subprocess.run") as run, self.assertRaises(ValueError):
-            manage(self.db, "back", ["story"], CMD)
+            manage(self.db, "codex", ["story"], CMD)
         run.assert_not_called()

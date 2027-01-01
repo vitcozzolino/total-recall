@@ -90,7 +90,7 @@ def status(db, command):
         a, b = [counts.get((key, provider), 0) for provider in ("codex", "claude")]
         print(f"{path.name:<{width}}  {monitor:8}  {setup:15}  {a:5}  {b:6}")
     print("\nCounts are saved sessions. MCP config shows configured clients, not live connections.")
-    print("recall share NAME    recall open NAME    recall back NAME    recall off NAME    recall check")
+    print("recall share NAME    recall claude NAME    recall codex NAME    recall off NAME    recall check")
 
 
 def register(db, project):
@@ -148,7 +148,7 @@ def manage(db, action, names, command, terminal=False):
         if not paths:
             print("No monitored projects. Use recall share NAME.")
         return check(db, paths, command)
-    if action in ("open", "back") and len(paths) != 1:
+    if action in ("claude", "codex") and len(paths) != 1:
         raise ValueError("Choose one project to open.")
     for path in paths:
         if action == "share":
@@ -157,11 +157,11 @@ def manage(db, action, names, command, terminal=False):
             with db:
                 db.execute("DELETE FROM projects WHERE root=?", (str(path),))
             print(f"Off for {path}. Saved history and client settings retained.")
-        elif action in ("open", "back"):
+        elif action in ("claude", "codex"):
             if not db.execute("SELECT 1 FROM projects WHERE root=?", (str(path),)).fetchone():
                 raise ValueError(f"Sharing is off. Run 'recall share {path.name}' first.")
             from .switch import launch
-            launch(db, path, command, "codex" if action == "back" else "claude", terminal)
+            launch(db, path, command, action, terminal)
 
 
 def check(db, paths, command):

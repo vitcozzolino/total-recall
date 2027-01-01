@@ -25,13 +25,13 @@ sequenceDiagram
     participant C as Codex Desktop
     participant M as Recall MCP
 
-    alt recall open (Codex to Claude)
+    alt recall claude (Codex to Claude)
         R->>D: Save the Codex session ID for 10 minutes
         R->>A: Open the project
         Note over A: Start a new local session in the same folder
         A->>D: SessionStart hook requests the handoff
         D-->>A: Previous request and recent activity
-    else recall back (Claude to Codex)
+    else recall codex (Claude to Codex)
         R->>C: Open a draft with the Claude session ID
         Note over C: Press Enter to send
         C->>M: Request the Claude handoff

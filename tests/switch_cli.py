@@ -70,7 +70,7 @@ def main(base):
     # Stub only the GUI launcher. Exercise the real project hook via claude -p.
     (base / "claude").write_text('#!/bin/sh\n[ "$1" = "--desktop" ]\n')
     (base / "claude").chmod(0o700)
-    subprocess.run(CLI + ["open", "."], **opts)
+    subprocess.run(CLI + ["claude", "."], **opts)
     (base / "co/config.toml").write_text(
         "[mcp_servers.recall]\nrequired=true\ndefault_tools_approval_mode='approve'\ncommand=" +
         json.dumps(CLI[0]) + "\nargs=" + json.dumps(CLI[1:] + ["mcp"]) +
@@ -86,7 +86,7 @@ def main(base):
             'model_providers.fixture={name="Fixture",base_url="' + url + '/v1",wire_api="responses"}']
     (base / "codex").write_text('#!/bin/sh\nexec ' + shlex.join(args) + ' "$@"\n')
     (base / "codex").chmod(0o700)
-    subprocess.run(CLI + ["back", ".", "--terminal"], **opts)
+    subprocess.run(CLI + ["codex", ".", "--terminal"], **opts)
     assert http.prompt_seen and http.return_seen, "Codex did not recover Claude's session"
     http.shutdown()
 
