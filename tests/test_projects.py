@@ -21,6 +21,10 @@ class ProjectTests(unittest.TestCase):
                          CLAUDE_CONFIG_DIR=str(home / ".claude"))
         env.start()
         self.addCleanup(env.stop)
+        (home / "Applications/Claude.app").mkdir(parents=True)
+        client = patch("recall.switch.shutil.which", return_value="/test/client")
+        client.start()
+        self.addCleanup(client.stop)
         self.db = connect(home / "state")
         self.addCleanup(self.db.close)
         self.repo = home / "story project"

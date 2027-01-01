@@ -61,11 +61,19 @@ def main():
             sub.add_argument("--codex", action="store_true", help="Switch back to Codex Desktop")
         sub.add_argument("projects", nargs="*", metavar="NAME", help="Project name or path (default: here)")
     actions.add_parser("status", aliases=["list"], help="List projects and saved session counts")
+    remove = actions.add_parser("uninstall", help="Remove Recall and keep your saved history")
+    remove.add_argument("--dry-run", action="store_true", help="Show what would change")
     for action in ("register", "scan", "watch", "mcp", "plist", "hook", "hooks"):
         sub = actions.add_parser(action)
         if action in ("hook", "hooks"):
             sub.add_argument("provider", choices=list(ADAPTERS))
     args = parser.parse_args()
+    if args.action == "uninstall":
+        from .uninstall import uninstall
+        try:
+            return uninstall(HOME, args.dry_run)
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            parser.error(str(error))
     if args.action in (None, "status", "list", "share", "off", "open", "back", "check"):
         from .projects import manage
         try:

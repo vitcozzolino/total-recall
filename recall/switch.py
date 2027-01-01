@@ -93,6 +93,12 @@ def startup(db, project, destination, ts):
 def launch(db, path, command, target, terminal):
     project = str(path)
     source = "claude" if target == "codex" else "codex"
+    if target == "claude" and not shutil.which("claude"):
+        raise ValueError("Install Claude Code and make sure the claude command is on your PATH.")
+    if target == "claude" and not terminal and not any(
+        (folder / "Claude.app").is_dir() for folder in (Path("/Applications"), Path.home() / "Applications")
+    ):
+        raise ValueError("Install Claude Desktop or use recall open --terminal.")
     with db:
         db.execute("DELETE FROM pending_switch WHERE project=? OR expires<?", (project, time.time()))
     scan(db)
@@ -103,7 +109,10 @@ def launch(db, path, command, target, terminal):
         if sid:
             query["prompt"] = prompt(source, sid)
         url = "codex://new?" + urlencode(query, quote_via=quote)
-        subprocess.run(["/usr/bin/open", "-b", "com.openai.codex", url], cwd=path, check=True)
+        try:
+            subprocess.run(["/usr/bin/open", "-b", "com.openai.codex", url], cwd=path, check=True)
+        except subprocess.CalledProcessError as error:
+            raise ValueError("Could not open Codex Desktop. Check that it is installed or use --terminal.") from error
         if sid:
             print("Press Enter in Codex to resume the latest Claude task.")
         else:
@@ -113,8 +122,9 @@ def launch(db, path, command, target, terminal):
         binary = target
         if target == "codex" and not shutil.which("codex"):
             bundled = Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex")
-            if bundled.exists():
-                binary = str(bundled)
+            if not bundled.is_file():
+                raise ValueError("Install Codex to use recall back --terminal.")
+            binary = str(bundled)
         if not sid:
             print(f"No saved {source} task here. Starting a fresh session.", flush=True)
         args = [binary, prompt(source, sid)] if sid else [binary]

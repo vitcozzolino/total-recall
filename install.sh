@@ -8,6 +8,19 @@ bin="$HOME/.local/bin/recall"
 label=local.total-recall
 domain="gui/$(id -u)"
 plist="$HOME/Library/LaunchAgents/$label.plist"
+missing=0
+if ! command -v codex >/dev/null && [[ ! -x /Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex ]]; then
+    echo "Install Codex first. Recall needs the codex command or the Mac app with Codex included." >&2
+    missing=1
+fi
+if ! command -v claude >/dev/null; then
+    echo "Install Claude Code first. Recall needs the claude command on your PATH." >&2
+    missing=1
+fi
+if (( missing )); then
+    echo "Recall doesn't install either client. Run ./install.sh again when both are ready." >&2
+    exit 1
+fi
 command -v uv >/dev/null || { echo "Install uv first (brew install uv)."; exit 1; }
 if [[ -e "$bin" || -L "$bin" ]]; then
     grep -qxF '# Total Recall launcher' "$bin" || { echo "Another command owns $bin"; exit 1; }
@@ -16,8 +29,9 @@ if [[ -e "$plist" ]]; then
     [[ "$(plutil -extract ProgramArguments.1 raw "$plist")" == "$app/total_recall.py" ]] ||
         { echo "Another service owns $plist"; exit 1; }
 fi
-mkdir -p "$app/recall" "$(dirname "$bin")" "$(dirname "$plist")"
+mkdir -p "$app/recall" "$app/docs" "$(dirname "$bin")" "$(dirname "$plist")"
 cp pyproject.toml uv.lock total_recall.py README.md "$app/"
+cp docs/reference.md "$app/docs/"
 cp recall/*.py "$app/recall/"
 uv sync --project "$app" --frozen --no-dev
 cat > "$bin" <<'EOF'
